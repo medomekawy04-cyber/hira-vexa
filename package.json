@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate --config prisma/generate.config.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "chat:realtime": "node scripts/chat-realtime.cjs"
