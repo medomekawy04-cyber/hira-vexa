@@ -1,0 +1,302 @@
+.page {
+  display: grid;
+  gap: 12px;
+  color: var(--ui-ink);
+  min-width: 0;
+}
+
+.hero, .card, .workDetails {
+  min-width: 0;
+  border: 1px solid var(--vexa-card-border);
+  border-radius: var(--vexa-card-radius);
+  background: var(--vexa-surface);
+  box-shadow: var(--vexa-card-shadow);
+}
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  height: clamp(138px, 12vw, 204px);
+  border-radius: 16px;
+  background: #d4bdf8 url("/vexa-profile-cover.webp") center / cover no-repeat;
+}
+
+.cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.coverActions {
+  position: absolute;
+  inset-block-start: 16px;
+  inset-inline-end: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coverActions > button {
+  background: #faf6ffed;
+  box-shadow: var(--ui-shadow);
+}
+
+.heroDetails {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 15px;
+  padding: 0 22px 16px;
+  min-height: 118px;
+}
+
+.page :global(.profile-cover-avatar) {
+  --portrait-size: clamp(116px, 11vw, 184px);
+  position: relative;
+  width: var(--portrait-size);
+  margin-block-start: calc(var(--portrait-size) * -.61);
+  text-align: center;
+}
+
+.page :global(.profile-cover-portrait) {
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 5px solid #fcfaff;
+  border-radius: 50%;
+  background: var(--ui-tile);
+  color: var(--ui-accent);
+  font-size: clamp(2.25rem, 6vw, 5rem);
+  font-weight: 800;
+  box-shadow: 0 5px 12px #5d36ad40;
+}
+
+.page :global(.profile-cover-camera) {
+  position: absolute;
+  inset-inline-end: 8%;
+  inset-block-start: calc(var(--portrait-size) - 42px);
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow: var(--ui-shadow);
+}
+
+.page :global(.profile-cover-avatar) > button:last-of-type:not(:global(.profile-cover-camera)) {
+  margin-block-start: 4px;
+  padding: 3px 8px;
+  border-radius: 7px;
+}
+
+.identity {
+  padding-block-start: 10px;
+  overflow-wrap: anywhere;
+}
+
+.identity h1 {
+  font-size: clamp(1.4rem, 2.05vw, 2rem);
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+.identity p, .metadata, .muted, .card small { color: var(--ui-muted); }
+.metadata, .actions, .heroActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.metadata {
+  margin-top: 6px;
+  gap: 10px 16px;
+  font-size: .9rem;
+}
+
+.metadata span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.metadata span + span {
+  border-inline-start: 1px solid #d1c0f5;
+  padding-inline-start: 16px;
+}
+
+.metadata svg { width: 18px; height: 18px; color: var(--ui-accent); }
+.heroActions { align-self: end; padding-bottom: 2px; }
+.coverMessage { padding: 0 22px 8px; font-size: .875rem; }
+
+.social {
+  margin: 0 16px 14px;
+  border: 1px solid #e0d5f8;
+  border-radius: 14px;
+  box-shadow: inset 0 1px #fff, var(--ui-shadow);
+}
+
+.socialBar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 2fr;
+  padding: 8px;
+  align-items: center;
+}
+
+.counter {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 9px;
+  padding: 8px 6px;
+  min-height: 66px;
+  border-radius: 10px;
+  font-size: .95rem;
+  font-weight: 700;
+}
+
+.counter[aria-expanded="true"] { background: var(--ui-tile); }
+.counter svg { color: var(--ui-accent); flex-shrink: 0; }
+.counter strong { display: block; font-size: 1.4rem; line-height: 1.5; }
+.counter + .counter::before, .friends::before {
+  position: absolute;
+  content: "";
+  inset-inline-start: 0;
+  inset-block: 22%;
+  width: 1px;
+  background: #d0bcf1;
+}
+
+.friends {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding-inline: 14px;
+  font-size: .9rem;
+}
+
+.avatarRow, .peopleList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.avatarRow > a { display: inline-flex; border-radius: 50%; }
+.avatarRow > a:has(:global(.vexa-avatar)) { padding: 2px; }
+.avatarRow :global(.vexa-avatar) { --avatar-size: clamp(30px, 3vw, 44px); }
+.moreFriends { border-radius: 20px; background: var(--ui-tile); padding: 2px 9px; color: var(--ui-accent); }
+.connectionList { display: grid; padding: 14px; gap: 10px; border-top: 1px solid var(--ui-line); }
+.connectionList .actions:first-child { justify-content: space-between; }
+.peopleList { gap: 8px; }
+.peopleList a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--ui-soft);
+  padding: 4px 6px 4px 12px;
+  border-radius: 10px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: start;
+  gap: 11px;
+}
+
+.cvSpan { grid-column: span 2; align-self: stretch; }
+.card, .workDetails { display: grid; gap: 8px; padding: 12px 15px; }
+.cards > .card, .cvSpan > .card { min-height: 100%; align-content: start; }
+.card h2, .workDetails summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+  font-weight: 800;
+}
+
+.card h2 svg { width: 25px; height: 25px; flex: none; color: var(--ui-accent); }
+.card p, .workDetails { font-size: .92rem; }
+.card small { font-size: .8rem; }
+.paragraph { overflow-wrap: anywhere; white-space: pre-wrap; }
+.cvSpan, .workDetails, .card[id] { scroll-margin-top: 88px; }
+.workDetails { grid-column: 1 / -1; }
+.card :global(.vexa-ui-button) { min-height: 34px; padding: 4px 8px; font-size: .85rem; }
+.card :global(.vexa-ui-button) svg { width: 17px; height: 17px; }
+.inlineLink { color: var(--ui-accent); padding: 4px 7px; border-radius: 8px; justify-self: start; font-size: .875rem; }
+.socialLink, .entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 9px;
+  background: var(--ui-soft);
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+
+.socialLink svg, .entry svg { color: var(--ui-accent); flex: none; }
+.socialLink bdi { min-width: 0; margin-inline-start: auto; font-size: .82rem; }
+.entry { align-items: flex-start; }
+.skills { display: flex; flex-wrap: wrap; gap: 5px; }
+.skills li { border-radius: 30px; padding: 1px 10px; background: var(--ui-tile); color: var(--ui-accent); font-size: .85rem; }
+
+.cvLayout { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 1.85fr); gap: 9px; }
+.dropzone {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 100px;
+  padding: 8px;
+  border: 1px dashed #9569ed;
+  border-radius: 12px;
+  color: var(--ui-accent);
+  background: #f1e9fc80;
+}
+
+.dropzone[data-dragging="true"] { background: var(--ui-gradient); color: white; }
+.dropzone span { font-size: .82rem; }
+.cvSaved { display: grid; align-content: center; gap: 5px; }
+.cvFile {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--ui-tile);
+}
+
+.pdfBadge { display: grid; place-items: center; width: 35px; height: 39px; border-radius: 7px; background: #fff; color: #b8212b; font-weight: 800; flex: none; }
+.cvStatus { margin-inline-start: auto; border-radius: 8px; padding: 2px 6px; white-space: nowrap; background: #d0eedf; color: #075932; font-size: .78rem; }
+
+@media (max-width: 1150px) {
+  .heroDetails { grid-template-columns: auto minmax(0, 1fr); }
+  .heroActions { grid-column: 2; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 620px) {
+  .cover { background-position: 36% center; }
+  .coverActions { inset-block-start: 7px; inset-inline-end: 7px; }
+  .heroDetails { padding: 0 10px 10px; gap: 7px; }
+  .page :global(.profile-cover-avatar) { --portrait-size: 88px; margin-block-start: -35px; }
+  .page :global(.profile-cover-camera) { width: 34px; height: 34px; inset-block-start: calc(var(--portrait-size) - 32px); }
+  .page :global(.profile-cover-camera) svg { width: 17px; height: 17px; }
+  .heroActions { grid-column: 1 / -1; }
+  .social { margin: 0 7px 7px; }
+  .socialBar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .counter { gap: 3px; font-size: .8rem; }
+  .counter svg { width: 17px; height: 20px; }
+  .friends { grid-column: 1 / -1; border-top: 1px solid var(--ui-line); padding: 6px 4px 0; }
+  .friends::before { display: none; }
+  .cards { grid-template-columns: minmax(0, 1fr); }
+  .cvSpan { grid-column: auto; }
+  .cvLayout { grid-template-columns: minmax(0, 1fr); }
+}

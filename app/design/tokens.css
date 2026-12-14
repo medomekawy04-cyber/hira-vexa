@@ -1,0 +1,54 @@
+:root {
+  color-scheme: light;
+  --font-vexa-sans: "Cairo", Tahoma, Arial, sans-serif;
+  --background: #f7f6fb;
+  --foreground: #201b36;
+  --vexa-body: #453f56;
+  --vexa-muted: #655e76;
+  --vexa-secondary: var(--vexa-muted);
+  --vexa-surface: #fff;
+  --vexa-primary: #5936ce;
+  --vexa-primary-hover: #4527a7;
+  --vexa-tint: #f0ebfe;
+  --vexa-border: #e3dfee;
+  --vexa-card-border: var(--vexa-border);
+  --vexa-control-border: #aaa1bb;
+  --vexa-card-radius: 18px;
+  --vexa-control-radius: 10px;
+  --vexa-card-padding: clamp(16px, 2vw, 26px);
+  --vexa-card-shadow: 0 2px 5px rgb(36 22 74 / 4%);
+  --vexa-overlay-shadow: 0 16px 48px rgb(36 22 74 / 16%);
+  --vexa-public-width: 1360px;
+  --vexa-workspace-width: 1520px;
+  --vexa-content-width: 1120px;
+  --vexa-motion: 160ms ease;
+  --ui-ink: var(--foreground);
+  --ui-muted: var(--vexa-muted);
+  --ui-line: var(--vexa-border);
+  --ui-soft: var(--background);
+  --ui-accent: var(--vexa-primary);
+  --ui-surface: var(--vexa-surface);
+  --ui-tile: var(--vexa-tint);
+  --ui-gradient: linear-gradient(135deg, var(--vexa-primary), var(--vexa-primary-hover));
+  --ui-shadow: var(--vexa-card-shadow);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-blue-50: var(--vexa-tint);
+  --color-blue-600: var(--vexa-primary);
+  --color-blue-700: var(--vexa-primary-hover);
+  --font-sans: var(--font-vexa-sans);
+}
+
+@theme {
+  --color-blue-100: #e8defd;
+  --color-blue-200: #dad0f5;
+  --color-blue-300: #c3b1f0;
+  --color-blue-400: #a28be8;
+  --color-blue-500: #7955da;
+  --color-blue-800: #3e268b;
+  --color-blue-900: #33216e;
+  --color-blue-950: #24164f;
+}

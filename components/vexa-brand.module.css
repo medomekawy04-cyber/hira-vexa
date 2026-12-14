@@ -1,0 +1,91 @@
+﻿.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: 100%;
+  color: var(--brand-ink, #171537);
+  white-space: nowrap;
+  border-radius: 10px;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .19em;
+  font-size: var(--brand-type-size, 1.72rem);
+  line-height: 1.15;
+  font-weight: var(--brand-type-weight, 850);
+  letter-spacing: -.045em;
+}
+
+.wordmark span { color: var(--brand-accent, #4934cf); }
+
+@supports (background-clip: text) {
+  .wordmark span {
+    background: linear-gradient(105deg, var(--brand-accent, #4934cf), var(--brand-accent-end, #6548e2));
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.mark {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  flex: none;
+  width: var(--brand-mark-size, 44px);
+  height: var(--brand-mark-size, 44px);
+  overflow: hidden;
+  border-radius: 28%;
+  box-shadow: var(--brand-mark-shadow, none);
+}
+
+.mark img { display: block; width: 100%; height: 100%; }
+.mark::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid #c1acff59;
+  border-radius: inherit;
+  content: "";
+  pointer-events: none;
+}
+.brand:focus-visible { outline: 2px solid #745be0; outline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mark {
+    animation: mark-entrance 650ms cubic-bezier(.2, .8, .22, 1.1) both;
+    transition: transform 220ms cubic-bezier(.2, .8, .22, 1);
+  }
+
+  .mark::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 24%, #ffffff50 49%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 480ms ease;
+    pointer-events: none;
+  }
+
+  .brand:is(:hover, :focus-visible) .mark { transform: translateY(-2px) rotate(-5deg); }
+  .brand:is(:hover, :focus-visible) .mark::after { transform: translateX(120%); }
+
+  @keyframes mark-entrance {
+    from { opacity: .45; scale: .78; rotate: -12deg; translate: 0 5px; }
+    to { opacity: 1; scale: 1; rotate: 0deg; translate: 0 0; }
+  }
+}
+
+@media (max-width: 767px) {
+  .brand { gap: 7px; }
+  .wordmark { font-size: var(--brand-type-size, 1.42rem); }
+  .mark { width: var(--brand-mark-size, 36px); height: var(--brand-mark-size, 36px); }
+}
+
+@media (max-width: 370px) {
+  .brand { gap: 5px; }
+  .wordmark { font-size: var(--brand-type-size, 1.22rem); }
+  .mark { width: var(--brand-mark-size, 32px); height: var(--brand-mark-size, 32px); }
+}

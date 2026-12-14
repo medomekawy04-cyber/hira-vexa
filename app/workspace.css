@@ -1,0 +1,506 @@
+.vexa-workspace-header, .vexa-workspace, .vexa-workspace-single {
+  --workspace-gutter: clamp(12px, 2vw, 32px);
+  color: var(--vexa-body);
+}
+
+.vexa-workspace-header {
+  flex-shrink: 0;
+}
+
+.vexa-shell-header {
+  display: grid;
+  grid-template-columns: auto minmax(150px, 1fr) auto auto;
+  grid-template-areas: "brand search tabs actions";
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 8px var(--workspace-gutter);
+  max-width: var(--vexa-workspace-width);
+  margin-inline: auto;
+}
+
+.vexa-shell-header > .vexa-brand {
+  grid-area: brand;
+  justify-self: start;
+  --brand-type-size: 1.48rem;
+  --brand-mark-size: 38px;
+  --brand-type-weight: 700;
+}
+
+.vexa-global-search, .vexa-ui-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: 16px;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--ui-muted);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.vexa-global-search { grid-area: search; padding-inline-end: 5px; border-radius: 999px; }
+:is(.vexa-global-search, .vexa-ui-search):focus-within {
+  border-color: var(--color-indigo-500);
+  background: white;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-indigo-500) 20%, transparent);
+}
+:is(.vexa-global-search, .vexa-ui-search) > svg { flex: none; }
+:is(.vexa-global-search, .vexa-ui-search) input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+}
+:is(.vexa-global-search, .vexa-ui-search) input::placeholder { color: var(--ui-muted); }
+.vexa-global-search button { min-height: 34px; padding: 6px 12px; border-radius: 999px; }
+
+.vexa-header-actions {
+  grid-area: actions;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vexa-header-link, .vexa-side-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--ui-muted);
+  font-size: .875rem;
+  font-weight: 500;
+  transition: color 200ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+
+.vexa-header-link { justify-content: center; width: 44px; height: 44px; padding: 0; }
+.vexa-header-link svg, .vexa-side-link svg { flex: none; }
+.vexa-header-link:hover, .vexa-side-link:hover { color: var(--ui-accent); background: var(--background); }
+.vexa-header-actions details[open] > .vexa-header-link,
+.vexa-header-link[aria-current="page"], .vexa-side-link[aria-current="page"] {
+  background: var(--vexa-tint);
+  color: var(--ui-accent);
+  font-weight: 600;
+}
+
+.vexa-shell-header > :last-child { grid-area: actions; justify-self: end; }
+.vexa-workspace-header .vexa-account-trigger { padding-inline: 5px; border-color: var(--ui-line); background: transparent; color: var(--ui-muted); }
+.vexa-workspace-header .vexa-account-trigger:hover,
+.vexa-header-actions details[open] > .vexa-account-trigger { background: #eef2ff; color: var(--ui-accent); }
+.vexa-account-trigger > span:first-child { width: 34px; height: 34px; }
+.vexa-account-trigger > svg { flex: none; }
+.vexa-account-panel { width: min(330px, calc(100vw - 24px)); border-color: var(--vexa-card-border); box-shadow: var(--vexa-overlay-shadow); }
+.vexa-account-panel > a:first-child { background: var(--background); border-color: var(--vexa-card-border); }
+
+.vexa-workspace, .vexa-workspace-single {
+  min-width: 0;
+  flex: 1;
+  background: var(--background);
+}
+
+.vexa-workspace-single { display: flex; flex-direction: column; }
+.vexa-workspace {
+  display: grid;
+  grid-template-columns: clamp(208px, 16.25vw, 260px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 1.8vw, 28px);
+  width: 100%;
+  max-width: var(--vexa-workspace-width);
+  margin-inline: auto;
+  padding: clamp(12px, 1.3vw, 22px) var(--workspace-gutter) 72px;
+}
+
+.vexa-workspace-navigation { min-width: 0; position: sticky; top: 82px; }
+.vexa-workspace-content { display: flex; flex-direction: column; width: 100%; max-width: var(--vexa-content-width); min-width: 0; margin-inline: auto; }
+.vexa-workspace-content > main { width: 100%; min-width: 0; }
+.vexa-workspace-content > .min-h-screen { min-height: calc(100dvh - 100px); }
+
+.vexa-sidebar {
+  display: grid;
+  gap: 12px;
+  max-height: calc(100dvh - 102px);
+  padding: 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border: 1px solid var(--vexa-card-border);
+  border-radius: var(--vexa-card-radius);
+  background: var(--vexa-surface);
+  box-shadow: var(--ui-shadow);
+}
+
+.vexa-sidebar-group { display: grid; gap: 5px; }
+.vexa-sidebar-group + .vexa-sidebar-group { border-top: 1px solid var(--vexa-card-border); padding-top: 10px; }
+.vexa-sidebar-group > p { padding: 4px 12px; color: var(--ui-muted); font-size: .75rem; font-weight: 600; }
+.vexa-side-link { overflow-wrap: anywhere; color: var(--vexa-body); }
+.vexa-sidebar .vexa-side-link { border-radius: var(--vexa-control-radius); }
+.vexa-sidebar .vexa-side-link[aria-current="page"] { border-inline-start: 2px solid var(--vexa-primary); }
+.vexa-side-link svg { width: 18px; height: 18px; }
+.vexa-landing-link { border-top-color: var(--vexa-card-border); }
+.vexa-sidebar-mobile { display: none; }
+
+.vexa-ui-panel, .vexa-person-card {
+  min-width: 0;
+  border: 1px solid var(--vexa-card-border);
+  border-radius: var(--vexa-card-radius);
+  padding: var(--vexa-card-padding);
+  background: var(--vexa-surface);
+  box-shadow: var(--vexa-card-shadow);
+}
+
+.vexa-person-card { display: flex; flex-direction: column; gap: 14px; }
+.vexa-person-card > .vexa-person-actions { margin-block-start: auto; padding-block-start: 12px; border-block-start: 1px solid var(--vexa-card-border); }
+.vexa-person-initial {
+  display: grid;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--vexa-tint);
+  box-shadow: 0 0 0 1px var(--vexa-card-border);
+  color: var(--vexa-primary);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.vexa-ui-empty {
+  padding: clamp(16px, 3vw, 36px);
+  border: 1px dashed var(--vexa-border);
+  border-radius: var(--vexa-card-radius);
+  background: color-mix(in srgb, var(--vexa-tint) 24%, white);
+  box-shadow: none;
+  text-align: center;
+  color: var(--vexa-body);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.vexa-ui-empty:not([role="status"], [role="alert"], :has([role="alert"]))::before {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 10px;
+  border: 1px solid var(--vexa-card-border);
+  border-radius: 12px;
+  background: var(--vexa-tint) url("/file.svg") center / 17px auto no-repeat;
+  content: "";
+}
+.vexa-ui-empty-compact { padding: 14px 12px; }
+.vexa-ui-empty-compact::before { width: 30px; height: 30px; margin-block-end: 6px; background-size: 13px auto; }
+.vexa-ui-empty :is(h2, h3) { font-weight: 700; }
+.vexa-ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--vexa-card-border);
+  border-radius: 999px;
+  background: var(--background);
+  color: var(--vexa-body);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.vexa-ui-badge[data-variant="positive"] {
+  border-color: #e0e7ff;
+  background: var(--vexa-tint);
+  color: var(--vexa-primary-hover);
+}
+.vexa-ui-badge { padding: 2px 7px; }
+.vexa-ui-badge[data-variant="demo"] { border-color: #f4e4c9; background: #fff6e6; color: #7a4d12; }
+
+.vexa-report-dialog {
+  inset: 0;
+  width: min(480px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: var(--vexa-card-padding);
+  border: 1px solid var(--vexa-card-border);
+  border-radius: var(--vexa-card-radius);
+  background: #fff;
+  color: var(--foreground);
+  box-shadow: var(--vexa-overlay-shadow);
+  overflow-y: auto;
+}
+
+.vexa-report-dialog::backdrop { background: rgb(15 23 42 / 42%); backdrop-filter: blur(4px); }
+
+:is(.vexa-workspace, .vexa-workspace-single) table { width: 100%; border-collapse: collapse; text-align: start; }
+:is(.vexa-workspace, .vexa-workspace-single) th { background: var(--background); color: var(--foreground); font-weight: 600; }
+:is(.vexa-workspace, .vexa-workspace-single) :is(th, td) { padding: 12px; border-bottom: 1px solid var(--vexa-card-border); text-align: start; }
+
+@media (max-width: 1040px) {
+  .vexa-workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .vexa-workspace-navigation { position: static; }
+  .vexa-sidebar-desktop { display: none; }
+  .vexa-sidebar-mobile { display: block; }
+  .vexa-sidebar-mobile > summary {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    padding-inline: 12px;
+    border: 1px solid var(--ui-line);
+    border-radius: 11px;
+    background: #fff;
+    color: #4c3a70;
+    font-size: .88rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .vexa-sidebar-mobile > summary::-webkit-details-marker { display: none; }
+  .vexa-sidebar-mobile > summary::after { content: "+"; margin-inline-start: auto; }
+  .vexa-sidebar-mobile[open] > summary::after { content: "−"; }
+  .vexa-sidebar-mobile .vexa-sidebar { margin-top: 5px; max-height: min(55dvh, 360px); }
+}
+
+@media (max-width: 960px) {
+  .vexa-shell-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand tabs actions";
+  }
+  .vexa-shell-header:has(.vexa-global-search) {
+    grid-template-areas: "brand search actions" "tabs tabs tabs";
+  }
+}
+
+@media (max-width: 700px) {
+  .vexa-shell-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand actions" "tabs tabs";
+    gap: 8px;
+  }
+  .vexa-shell-header:has(.vexa-global-search) {
+    grid-template-areas: "brand actions" "search search" "tabs tabs";
+  }
+  .vexa-shell-header > .vexa-brand {
+    --brand-type-size: 1.25rem;
+    --brand-mark-size: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.vexa-header-link, .vexa-side-link, .vexa-ui-button, .vexa-ui-primary) { transition: none; }
+}
+
+/* Shared workspace surfaces and interaction states. */
+.vexa-page { display: grid; align-content: start; gap: clamp(14px, 1.65vw, 24px); min-width: 0; }
+.vexa-page-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2.3vw, 32px);
+  min-height: clamp(124px, 10vw, 168px);
+  overflow: hidden;
+  padding: var(--vexa-card-padding);
+  border: 1px solid var(--vexa-card-border);
+  border-radius: var(--vexa-card-radius);
+  background: radial-gradient(ellipse at 0 0, var(--vexa-tint), transparent 60%), var(--vexa-surface);
+  box-shadow: var(--vexa-card-shadow);
+}
+.vexa-page-banner-copy { display: flex; align-items: center; gap: clamp(12px, 1.5vw, 20px); min-width: 0; }
+.vexa-page-banner h1 { font-size: clamp(1.45rem, 2.35vw, 2.3rem); font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.vexa-page-banner p { margin-top: 5px; color: var(--vexa-body); font-size: clamp(.875rem, 1vw, 1rem); line-height: 1.7; }
+.vexa-page-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vexa-icon-tile {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--vexa-tint);
+  color: var(--vexa-primary);
+}
+.vexa-page-banner-copy > .vexa-icon-tile { width: clamp(42px, 4.1vw, 60px); aspect-ratio: 1; border-radius: 14px; }
+.vexa-page-banner-copy > .vexa-icon-tile svg { width: 50%; height: 50%; }
+.vexa-page-banner-art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(72px, 12vw, 180px);
+  align-self: center;
+  margin-inline-end: clamp(0px, 4vw, 72px);
+}
+.vexa-page-banner-art::before {
+  position: absolute;
+  z-index: -1;
+  inset-inline: 8%;
+  bottom: 1%;
+  height: clamp(9px, 1.25vw, 19px);
+  border-radius: 50%;
+  background: #e0e7ff;
+  box-shadow: 0 5px 10px rgb(79 70 229 / 12%);
+  content: "";
+}
+.vexa-page-banner-art img { width: 80%; height: clamp(64px, 7.5vw, 122px); object-fit: contain; filter: drop-shadow(0 4px 6px rgb(79 70 229 / 12%)); }
+.vexa-avatar {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  width: var(--avatar-size, 44px);
+  height: var(--avatar-size, 44px);
+  border-radius: 50%;
+  border: 2px solid white;
+  background: var(--vexa-tint);
+  box-shadow: 0 0 0 1px var(--vexa-card-border);
+  color: var(--vexa-primary);
+  font-weight: 700;
+}
+.vexa-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vexa-story-item { display: grid; flex: 0 0 90px; justify-items: center; align-content: start; gap: 7px; padding: 7px 5px; border-radius: 14px; color: var(--ui-ink); }
+.vexa-story-item > span:last-child { width: 100%; text-align: center; }
+.vexa-story-ring {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 3px solid transparent;
+  background: linear-gradient(#fcfbff, #fcfbff) padding-box, linear-gradient(130deg, #b26de8, #5b19b4) border-box;
+}
+.vexa-story-ring[data-seen="true"] { background: linear-gradient(#fcfbff, #fcfbff) padding-box, linear-gradient(#d7cce8, #d7cce8) border-box; }
+.vexa-story-ring .vexa-avatar { --avatar-size: 50px; }
+.vexa-story-ring-add { border: 2px dashed #ae86e5; background: #f1e7fd; color: #5922b3; }
+.vexa-story-progress { display: flex; gap: 4px; direction: rtl; }
+.vexa-story-progress > span { flex: 1; height: 4px; overflow: hidden; border-radius: 8px; background: #e8dcf6; }
+.vexa-story-progress > span::after { display: block; width: var(--story-progress, 0%); height: 100%; background: var(--ui-gradient); content: ""; }
+.vexa-page textarea { max-width: 100%; }
+.vexa-page :is(h2, h3) { font-weight: 700; }
+.vexa-account-panel .vexa-icon-tile { background: var(--ui-tile); }
+.vexa-account-panel > a:first-child span.relative { color: inherit; }
+.vexa-social-action { min-height: 44px; min-width: 44px; padding: 0; color: var(--ui-accent); }
+.vexa-social-action svg { width: 20px; height: 20px; }
+.vexa-social-action[aria-pressed="true"], .vexa-ui-button:is([aria-pressed="true"], [aria-current="page"], [aria-expanded="true"]) {
+  border-color: var(--color-indigo-200);
+  background: var(--color-indigo-50);
+  color: var(--color-indigo-700);
+}
+
+:is(.vexa-workspace, .vexa-workspace-single, .vexa-workspace-header)
+:is(.vexa-hover, .vexa-header-link, .vexa-side-link, .vexa-account-trigger, .vexa-sidebar-mobile > summary) {
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+:is(.vexa-workspace, .vexa-workspace-single, .vexa-workspace-header)
+:is(a, button, summary, [tabindex]:not(input, select, textarea)):focus-visible {
+  outline: 2px solid var(--vexa-primary);
+  outline-offset: 3px;
+}
+:is(.vexa-workspace, .vexa-workspace-single) label.vexa-ui-button:focus-within {
+  outline: 2px solid #7540bf;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  :is(.vexa-workspace, .vexa-workspace-single, .vexa-workspace-header)
+  .vexa-hover:hover:not(:disabled, [aria-disabled="true"], :has(:is(a, button, summary):hover)) {
+    background: var(--vexa-tint);
+    border-color: #e0e7ff;
+    color: var(--vexa-primary-hover);
+  }
+}
+:is(.vexa-workspace, .vexa-workspace-single, .vexa-workspace-header) :is(.vexa-ui-button, .vexa-ui-primary, .vexa-hover):disabled { cursor: not-allowed; }
+@media (max-width: 540px) {
+  .vexa-page-banner { flex-wrap: wrap; border-radius: 17px; min-height: 112px; }
+  .vexa-page-banner-art { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.vexa-workspace, .vexa-workspace-single, .vexa-workspace-header)
+  :is(main :where(button, summary, a[href]), .vexa-hover, .vexa-header-link, .vexa-side-link, .vexa-account-trigger, .vexa-global-search button, .vexa-account-panel a, .vexa-account-panel button, .vexa-sidebar-mobile > summary, .vexa-ui-button, .vexa-ui-primary) {
+    transition: none;
+  }
+  :is(.vexa-workspace, .vexa-workspace-single, .vexa-workspace-header)
+  :is(main :where(button, summary, a[href]), .vexa-hover, .vexa-header-link, .vexa-side-link, .vexa-account-trigger, .vexa-global-search button, .vexa-account-panel a, .vexa-account-panel button, .vexa-sidebar-mobile > summary, .vexa-ui-button, .vexa-ui-primary):hover {
+    translate: none !important;
+  }
+}
+
+.vexa-page-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vexa-page-tabs svg { width: 18px; height: 18px; }
+.vexa-jobs-layout { display: grid; grid-template-columns: clamp(184px, 16vw, 252px) minmax(0,1fr); align-items: start; gap: clamp(12px, 1.6vw, 22px); }
+.vexa-jobs-filters { padding: 0; }
+.vexa-jobs-filters summary { display: flex; align-items: center; gap: 9px; padding: 12px; margin: 3px; border-radius: 12px; list-style: none; }
+.vexa-jobs-filters summary::-webkit-details-marker { display: none; }
+.vexa-jobs-filters summary svg { width: 18px; height: 18px; }
+.vexa-jobs-filters summary svg:last-child { margin-inline-start: auto; }
+.vexa-jobs-filters details[open] summary svg:last-child { rotate: 180deg; }
+.vexa-jobs-filters select { display: block; margin-top: 5px; }
+.vexa-job-radio { display: flex; align-items: center; gap: 6px; min-height: 33px; padding-inline: 5px; border-radius: 8px; font-size: .875rem; }
+.vexa-jobs-results-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+.vexa-jobs-results-heading h2 { font-size: 1.12rem; }
+.vexa-job-results { display: grid; gap: 14px; }
+.vexa-job-results[data-view="grid"] { grid-template-columns: repeat(auto-fit,minmax(min(100%, 295px),1fr)); }
+.vexa-job-card { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px; align-items: stretch; border: 1px solid var(--vexa-card-border); border-radius: var(--vexa-card-radius); background: var(--ui-surface); box-shadow: var(--ui-shadow); padding: var(--vexa-card-padding); }
+.vexa-job-summary { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: start; border: 1px solid transparent; border-radius: 12px; padding: 5px; overflow-wrap: anywhere; }
+.vexa-job-summary > .vexa-icon-tile { width: 44px; height: 44px; }
+.vexa-job-summary h3 { font-size: clamp(1.05rem, 1.3vw, 1.25rem); font-weight: 700; line-height: 1.45; }
+.vexa-job-summary p { display: flex; align-items: center; gap: 5px; margin-top: 3px; color: var(--ui-muted); font-size: .85rem; }
+.vexa-job-summary :is(p, .vexa-job-tags, .vexa-job-meta) svg { width: 15px; height: 15px; flex: none; }
+.vexa-job-tags, .vexa-job-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 11px; margin-top: 9px; }
+.vexa-job-meta { color: var(--ui-muted); font-size: .82rem; }
+.vexa-job-meta :is(span, time) { display: inline-flex; align-items: center; gap: 5px; }
+.vexa-job-actions { display: flex; flex-wrap: wrap; flex-direction: column; align-items: end; justify-content: space-between; gap: 9px; }
+.vexa-job-actions > :only-child { margin-block-start: auto; }
+.vexa-job-results[data-view="grid"] .vexa-job-card { grid-template-columns: minmax(0,1fr); }
+.vexa-job-results[data-view="grid"] .vexa-job-actions { flex-direction: row-reverse; align-items: center; border-block-start: 1px solid var(--vexa-card-border); padding-block-start: 12px; }
+.vexa-text-action { display: inline-flex; align-items: center; padding: 3px 6px; border-radius: 8px; color: var(--ui-accent); }
+.vexa-feed-composer textarea { resize: vertical; }
+.vexa-feed-links h2 { margin: 2px 10px 8px; }
+.vexa-post-card { overflow-wrap: anywhere; }
+.vexa-post-card > header { padding-block-end: 12px; border-block-end: 1px solid var(--vexa-card-border); }
+.vexa-post-card .vexa-avatar { --avatar-size: 46px; }
+.vexa-post-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; border-block-start: 1px solid var(--vexa-card-border); padding-block-start: 10px; }
+.vexa-post-author { font-size: .95rem; font-weight: 700; color: var(--foreground); }
+.vexa-post-author:hover { color: var(--vexa-primary-hover); }
+.vexa-feed-preview { width: min(100%, 420px); border: 1px solid var(--ui-line); border-radius: 13px; overflow: hidden; background: var(--ui-soft); }
+.vexa-feed-preview img { width: 100%; max-height: 240px; object-fit: contain; }
+.vexa-feed-preview figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; font-size: .8rem; overflow-wrap: anywhere; }
+.vexa-post-image { display: block; width: 100%; max-height: min(65vh, 650px); border-radius: 13px; background: var(--ui-soft); object-fit: contain; }
+.vexa-post-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--ui-line); padding-top: 8px; }
+.vexa-comment-avatar { --avatar-size: 28px; }
+.vexa-story-item[aria-pressed="true"] { background: #eee2fb; color: var(--ui-accent); }
+.vexa-story-viewer { border-radius: 20px; }
+.vexa-chat-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 7px; }
+.vexa-chat-panel { display: grid; min-width: 0; border-radius: 18px; border: 1px solid var(--ui-line); background: var(--ui-surface); box-shadow: var(--ui-shadow); }
+.vexa-chat-grid.vexa-chat-panel { grid-template-columns: minmax(215px, 28%) minmax(0,1fr); }
+.vexa-chat-panel .vexa-chat-list { grid-column: 1; border-inline-end: 1px solid var(--ui-line); }
+.vexa-chat-panel .vexa-chat-conversation { grid-column: 2; border-radius: 18px; min-height: max(420px, calc(100dvh - 330px)); }
+.vexa-chat-row { display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0; border: 1px solid transparent; padding: 9px; border-radius: 12px; text-align: start; }
+.vexa-chat-row[aria-pressed="true"] { background: var(--vexa-tint); border-color: #e0e7ff; }
+.vexa-chat-row:disabled { opacity: .65; }
+.vexa-chat-time { color: var(--ui-muted); font-size: .69rem; white-space: nowrap; }
+.vexa-chat-unread { display: inline-grid; place-items: center; min-width: 23px; min-height: 23px; padding-inline: 4px; border-radius: 99px; color: #fff; background: var(--vexa-primary); font-size: .7rem; }
+.vexa-chat-panel .vexa-chat-messages { background: var(--background); height: clamp(245px, calc(100dvh - 470px), 730px); }
+.vexa-chat-bubble { min-width: 0; max-width: min(85%, 650px); overflow-wrap: anywhere; border-radius: 17px; padding: 9px 13px; font-size: .9rem; line-height: 1.75; white-space: pre-wrap; }
+.vexa-chat-bubble-out { border-start-start-radius: 4px; background: var(--vexa-primary); color: #fff; }
+.vexa-chat-bubble-in { border-start-end-radius: 4px; background: #fff; border: 1px solid var(--ui-line); color: var(--ui-ink); }
+.vexa-chat-receipt { margin-top: 4px; font-size: .7rem; color: var(--ui-muted); }
+.vexa-chat-bubble-out .vexa-chat-receipt { color: #fff; }
+@media (max-width: 1023px) {
+  .vexa-chat-grid.vexa-chat-panel { grid-template-columns: minmax(0,1fr); }
+  .vexa-chat-panel :is(.vexa-chat-list, .vexa-chat-conversation) { grid-column: 1; border: 0; }
+}
+@media (max-width: 740px) {
+  .vexa-jobs-layout { grid-template-columns: minmax(0,1fr); }
+  .vexa-job-actions { flex-direction: row-reverse; align-items: center; }
+  .vexa-job-card { grid-template-columns: minmax(0,1fr); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.vexa-workspace, .vexa-workspace-single, .vexa-workspace-header)
+  :is(.vexa-icon-tile, .vexa-hover-text, .vexa-story-ring-add, .vexa-avatar) {
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+}

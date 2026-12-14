@@ -1,0 +1,1 @@
+ALTER TABLE "VexaStory" ADD COLUMN "video" BYTEA;

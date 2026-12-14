@@ -1,0 +1,919 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  JOB_SEEKER
+  EMPLOYER
+  ADMIN
+}
+
+model User {
+  notifications VexaNotification[]
+  adEvents VexaAdEvent[]
+  billingOrders VexaBillingOrder[]
+  aiRequests VexaAiRequest[]
+  learnEnrollments VexaLearnEnrollment[]
+  salaryMonths VexaSalaryMonth[]
+  careerEntries VexaCareerEntry[]
+  ownedGroups VexaGroup[]
+  groupMemberships VexaGroupMember[]
+  groupPosts VexaGroupPost[]
+  groupComments VexaGroupComment[]
+  groupReports VexaGroupReport[]
+  groupActions VexaGroupAction[]
+  stories VexaStory[]
+  storyViews VexaStoryView[]
+  storyReports VexaStoryReport[]
+  storyCloseFriends VexaCloseFriend[] @relation("VexaCloseOwner")
+  storyCloseMemberships VexaCloseFriend[] @relation("VexaCloseMember")
+  storyActions VexaStoryAction[]
+  storyReplies VexaStoryReply[]
+  storySaves VexaStorySave[]
+  feedPosts VexaPost[]
+  feedReactions VexaPostReaction[]
+  feedComments VexaPostComment[]
+  feedSaves VexaPostSave[]
+  feedReports VexaPostReport[]
+  feedActions VexaFeedAction[]
+  publicProfile VexaPublicProfile?
+  socialDiscoverable Boolean @default(true)
+  socialPrivate Boolean @default(true)
+  socialFollowing VexaFollow[] @relation("VexaFollower")
+  socialFollowers VexaFollow[] @relation("VexaFollowTarget")
+  socialFriendsSent VexaFriend[] @relation("VexaFriendRequester")
+  socialFriendsReceived VexaFriend[] @relation("VexaFriendRecipient")
+  socialReportsMade VexaSocialReport[] @relation("VexaSocialReporter")
+  socialReportsReceived VexaSocialReport[] @relation("VexaSocialReported")
+  socialActions VexaSocialAction[]
+  chatPresenceVisible Boolean @default(false)
+  chatLastSeenAt DateTime?
+  chatMessages VexaMessage[]
+  chatBlocksMade VexaChatBlock[] @relation("ChatBlocker")
+  chatBlocksReceived VexaChatBlock[] @relation("ChatBlocked")
+  chatReports VexaChatReport[]
+  employerProfile EmployerProfile?
+  emailChange EmailChange?
+  passwordReset PasswordReset?
+  phoneVerification PhoneVerification?
+  emailVerification EmailVerification?
+  jobApplications JobApplication[]
+  avatar UserAvatar?
+  profileCv ProfileCv?
+  savedJobs SavedJob[]
+  sessions Session[]
+  id            String   @id @default(uuid())
+  name          String
+  phone         String   @unique
+  email         String?  @unique
+  passwordHash  String
+  role          UserRole @default(JOB_SEEKER)
+  phoneVerified Boolean  @default(false)
+  emailVerified Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  profile       JobSeekerProfile?
+
+  @@index([isActive, role])
+  @@index([socialDiscoverable, socialPrivate])
+}
+
+model VexaNotification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  body      String   @default("")
+  link      String
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+}
+
+model JobSeekerProfile {
+  id               String   @id @default(uuid())
+  userId           String   @unique
+  governorate      String
+  city             String?
+  qualification    String?
+  category         String?
+  experience       String?
+  workType         String?
+  expectedSalary   Int?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([governorate, category])
+}
+model Session {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model SavedJob {
+  userId    String
+  jobId     Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@index([userId, createdAt])
+}
+
+model UserAvatar {
+  userId    String   @id
+  image     Bytes
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ProfileCv {
+  userId    String @id
+  version   String @default(uuid())
+  name      String
+  size      Int
+  document  Bytes
+  updatedAt DateTime @updatedAt
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum JobApplicationStatus {
+  pending
+  reviewing
+  interview
+  accepted
+  rejected
+  withdrawn
+}
+
+model JobApplication {
+  cv ApplicationCv?
+  conversation VexaConversation?
+  employerJobId String?
+  employerJob EmployerJob? @relation(fields: [employerJobId], references: [id], onDelete: SetNull)
+  interviewAt DateTime?
+  interviewNote String?
+  @@index([employerJobId, status])
+  userId    String
+  jobId     Int
+  title     String
+  company   String
+  status    JobApplicationStatus @default(pending)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
+  @@index([userId, createdAt])
+}
+
+model ApplicationCv {
+  userId      String
+  jobId       Int
+  name        String
+  document    Bytes
+  application JobApplication @relation(fields: [userId, jobId], references: [userId, jobId], onDelete: Cascade)
+
+  @@id([userId, jobId])
+}
+
+model EmailVerification {
+  userId          String   @id
+  email           String
+  codeHash        String
+  expiresAt       DateTime
+  attempts        Int      @default(0)
+  lastSentAt      DateTime
+  windowStartedAt DateTime
+  sendCount       Int      @default(0)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PhoneVerification {
+  userId          String   @id
+  phone           String
+  requestId       String
+  verificationSid String?
+  codeHash        String?
+  expiresAt       DateTime
+  attempts        Int      @default(0)
+  lastSentAt      DateTime
+  windowStartedAt DateTime
+  sendCount       Int      @default(0)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model PasswordReset {
+  userId          String   @id
+  email           String
+  requestId       String
+  codeHash        String
+  expiresAt       DateTime
+  attempts        Int      @default(0)
+  lastSentAt      DateTime
+  windowStartedAt DateTime
+  sendCount       Int      @default(0)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmailChange {
+  userId          String   @id
+  email           String
+  requestId       String
+  sessionHash     String
+  codeHash        String
+  expiresAt       DateTime
+  attempts        Int      @default(0)
+  lastSentAt      DateTime
+  windowStartedAt DateTime
+  sendCount       Int      @default(0)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum EmployerVerificationStatus {
+  NEEDS_INFO
+  NOT_SUBMITTED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+model EmployerProfile {
+  jobs EmployerJob[]
+  verification EmployerVerification?
+  id                 String @id @default(uuid())
+  userId             String @unique
+  businessName       String
+  businessType       String
+  industry           String
+  governorate        String
+  city               String
+  address            String?
+  verificationStatus EmployerVerificationStatus @default(NOT_SUBMITTED)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([verificationStatus])
+}
+
+model EmployerVerification {
+  id                String @id @default(uuid())
+  employerId        String @unique
+  encryptedDocument Bytes
+  submittedAt       DateTime @default(now())
+  reviewedAt        DateTime?
+  reviewerId        String?
+  reason            String?
+  employer          EmployerProfile @relation(fields: [employerId], references: [id], onDelete: Cascade)
+}
+
+
+enum EmployerJobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+model EmployerJob {
+  adCampaigns VexaAdCampaign[]
+  publicId Int @unique @default(autoincrement())
+  applications JobApplication[]
+  id String @id @default(uuid())
+  employerId String
+  title String
+  category String
+  governorate String
+  city String
+  workType String
+  salaryMin Int?
+  salaryMax Int?
+  vacancies Int @default(1)
+  description String
+  requirements String
+  workHours String?
+  daysOff String?
+  status EmployerJobStatus @default(DRAFT)
+  publishedAt DateTime?
+  publicationMonth String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  employer EmployerProfile @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  @@index([employerId, publicationMonth])
+  @@index([employerId, updatedAt])
+  @@index([status, publishedAt])
+}
+
+model VexaConversation {
+  id          String @id @default(uuid())
+  seekerId    String
+  jobId       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  application JobApplication @relation(fields: [seekerId, jobId], references: [userId, jobId], onDelete: Cascade)
+  messages    VexaMessage[]
+  reports     VexaChatReport[]
+  @@unique([seekerId, jobId])
+}
+
+model VexaMessage {
+  id             String @id @default(uuid())
+  conversationId String
+  senderId       String
+  clientId       String
+  text           String
+  createdAt      DateTime @default(now())
+  readAt         DateTime?
+  deliveredAt    DateTime?
+  conversation   VexaConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  @@unique([conversationId, senderId, clientId])
+  @@index([conversationId, createdAt, id])
+  @@index([conversationId, readAt])
+  @@index([senderId, createdAt])
+}
+
+model VexaChatBlock {
+  blockerId String
+  blockedId String
+  createdAt DateTime @default(now())
+  blocker   User @relation("ChatBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User @relation("ChatBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model VexaChatReport {
+  id             String @id @default(uuid())
+  conversationId String
+  reporterId     String
+  reason         String
+  createdAt      DateTime @default(now())
+  reviewedAt     DateTime?
+  conversation   VexaConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  reporter       User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  @@unique([conversationId, reporterId])
+  @@index([reviewedAt, createdAt])
+}
+
+model VexaFollow {
+  followerId String
+  targetId String
+  accepted Boolean @default(false)
+  createdAt DateTime @default(now())
+  follower User @relation("VexaFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  target User @relation("VexaFollowTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  @@id([followerId, targetId])
+  @@index([targetId, accepted])
+  @@index([followerId, accepted])
+}
+
+model VexaFriend {
+  pairKey String @id
+  requesterId String
+  recipientId String
+  accepted Boolean @default(false)
+  createdAt DateTime @default(now())
+  requester User @relation("VexaFriendRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  recipient User @relation("VexaFriendRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  @@index([requesterId, accepted])
+  @@index([recipientId, accepted])
+}
+
+model VexaSocialReport {
+  id String @id @default(uuid())
+  reporterId String
+  targetId String
+  reason String
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+  reporter User @relation("VexaSocialReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  target User @relation("VexaSocialReported", fields: [targetId], references: [id], onDelete: Cascade)
+  @@unique([reporterId, targetId])
+  @@index([reviewedAt, createdAt])
+}
+
+model VexaSocialAction {
+  id String @id @default(uuid())
+  userId String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+model VexaPublicProfile {
+  userId       String   @id
+  headline     String   @default("")
+  bio          String   @default("")
+  skills       String[] @default([])
+  credentials  String   @default("")
+  experience   String   @default("")
+  branches     String   @default("")
+  website      String   @default("")
+  openToWork   Boolean  @default(false)
+  showAvatar   Boolean  @default(false)
+  cover        Bytes?
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum VexaPostAudience {
+  PUBLIC
+  FRIENDS
+  ONLY_ME
+}
+
+enum VexaReactionKind {
+  LIKE
+  SUPPORT
+  CELEBRATE
+}
+
+model VexaPost {
+  id String @id @default(uuid())
+  authorId String
+  text String
+  audience VexaPostAudience @default(FRIENDS)
+  image Bytes?
+  video Bytes?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  reactions VexaPostReaction[]
+  comments VexaPostComment[]
+  saves VexaPostSave[]
+  reports VexaPostReport[]
+  @@index([authorId, createdAt])
+  @@index([audience, createdAt, id])
+  @@index([createdAt, id])
+}
+
+model VexaPostReaction {
+  postId String
+  userId String
+  kind VexaReactionKind
+  createdAt DateTime @default(now())
+  post VexaPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([postId, userId])
+  @@index([userId])
+}
+
+model VexaPostComment {
+  id String @id @default(uuid())
+  postId String
+  userId String
+  parentId String?
+  text String
+  createdAt DateTime @default(now())
+  post VexaPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent VexaPostComment? @relation("VexaCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies VexaPostComment[] @relation("VexaCommentReplies")
+  @@index([postId, createdAt, id])
+  @@index([parentId])
+  @@index([userId])
+}
+
+model VexaPostSave {
+  postId String
+  userId String
+  createdAt DateTime @default(now())
+  post VexaPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([postId, userId])
+  @@index([userId, createdAt])
+}
+
+model VexaPostReport {
+  id String @id @default(uuid())
+  postId String
+  userId String
+  reason String
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+  post VexaPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([postId, userId])
+  @@index([reviewedAt, createdAt])
+}
+
+model VexaFeedAction {
+  id String @id @default(uuid())
+  userId String
+  kind String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+enum VexaStoryAudience {
+  PUBLIC
+  FRIENDS
+  CLOSE_FRIENDS
+  ONLY_ME
+}
+
+model VexaStory {
+  id String @id @default(uuid())
+  authorId String
+  text String
+  color String @default("BLUE")
+  audience VexaStoryAudience @default(ONLY_ME)
+  image Bytes?
+  video Bytes?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  views VexaStoryView[]
+  reports VexaStoryReport[]
+  replies VexaStoryReply[]
+  saves VexaStorySave[]
+  @@index([expiresAt, createdAt])
+  @@index([authorId, expiresAt])
+}
+
+model VexaStoryReply {
+  id String @id @default(uuid())
+  storyId String
+  userId String
+  text String
+  createdAt DateTime @default(now())
+  story VexaStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([storyId, createdAt])
+  @@index([userId])
+}
+
+model VexaStorySave {
+  storyId String
+  userId String
+  createdAt DateTime @default(now())
+  story VexaStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([storyId, userId])
+  @@index([userId, createdAt])
+}
+
+model VexaStoryView {
+  storyId String
+  userId String
+  viewedAt DateTime @default(now())
+  liked Boolean @default(false)
+  story VexaStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([storyId, userId])
+  @@index([userId])
+}
+
+model VexaCloseFriend {
+  ownerId String
+  friendId String
+  owner User @relation("VexaCloseOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  friend User @relation("VexaCloseMember", fields: [friendId], references: [id], onDelete: Cascade)
+  @@id([ownerId, friendId])
+  @@index([friendId])
+}
+
+model VexaStoryReport {
+  id String @id @default(uuid())
+  storyId String
+  userId String
+  reason String
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+  story VexaStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([storyId, userId])
+  @@index([reviewedAt, createdAt])
+}
+
+model VexaStoryAction {
+  id String @id @default(uuid())
+  userId String
+  kind String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, kind, createdAt])
+}
+
+enum VexaGroupRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+enum VexaGroupStatus {
+  PENDING
+  INVITED
+  ACTIVE
+  BANNED
+}
+model VexaGroup {
+  id String @id @default(uuid())
+  ownerId String
+  name String
+  description String
+  category String
+  governorate String
+  rules String @default("")
+  isPrivate Boolean @default(true)
+  cover Bytes?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  members VexaGroupMember[]
+  posts VexaGroupPost[]
+  reports VexaGroupReport[]
+  @@index([ownerId])
+  @@index([category, governorate])
+  @@index([createdAt, id])
+}
+model VexaGroupMember {
+  groupId String
+  userId String
+  role VexaGroupRole @default(MEMBER)
+  status VexaGroupStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  group VexaGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@id([groupId, userId])
+  @@index([userId, status])
+  @@index([groupId, status])
+}
+model VexaGroupPost {
+  id String @id @default(uuid())
+  groupId String
+  authorId String
+  text String
+  image Bytes?
+  pinned Boolean @default(false)
+  createdAt DateTime @default(now())
+  group VexaGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments VexaGroupComment[]
+  @@index([groupId, pinned, createdAt, id])
+  @@index([authorId])
+}
+model VexaGroupComment {
+  id String @id @default(uuid())
+  postId String
+  userId String
+  text String
+  createdAt DateTime @default(now())
+  post VexaGroupPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([postId, createdAt, id])
+  @@index([userId])
+}
+model VexaGroupReport {
+  id String @id @default(uuid())
+  groupId String
+  reporterId String
+  targetKey String
+  reason String
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+  group VexaGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  reporter User @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  @@unique([groupId, reporterId, targetKey])
+  @@index([reviewedAt, createdAt])
+}
+model VexaGroupAction {
+  id String @id @default(uuid())
+  userId String
+  kind String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+enum VexaCareerKind {
+  EXPERIENCE
+  SKILL
+  GOAL
+  CERTIFICATE
+  ACHIEVEMENT
+  INTERVIEW
+}
+
+model VexaCareerEntry {
+  id String @id @default(uuid())
+  userId String
+  kind VexaCareerKind
+  title String
+  organization String @default("")
+  detail String @default("")
+  startDate String @default("")
+  endDate String @default("")
+  targetDate String @default("")
+  progress Int @default(0)
+  level Int @default(0)
+  includeInCv Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, kind, createdAt])
+}
+
+enum VexaSalaryBasis {
+  MONTHLY
+  DAILY
+  HOURLY
+}
+
+enum VexaAttendance {
+  PRESENT
+  ABSENT
+  LEAVE
+  OFF
+}
+
+model VexaSalaryMonth {
+  id String @id @default(uuid())
+  userId String
+  month String
+  jobTitle String @default("")
+  basis VexaSalaryBasis @default(MONTHLY)
+  base Int @default(0)
+  overtimeRate Int @default(0)
+  bonus Int @default(0)
+  deduction Int @default(0)
+  advance Int @default(0)
+  otherExpense Int @default(0)
+  savingsGoal Int @default(0)
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days VexaSalaryDay[]
+  @@unique([userId, month])
+}
+
+model VexaSalaryDay {
+  id String @id @default(uuid())
+  monthId String
+  date String
+  status VexaAttendance @default(PRESENT)
+  start String @default("")
+  end String @default("")
+  breakMinutes Int @default(0)
+  overtimeMinutes Int @default(0)
+  transport Int @default(0)
+  food Int @default(0)
+  otherExpense Int @default(0)
+  note String @default("")
+  updatedAt DateTime @updatedAt
+  month VexaSalaryMonth @relation(fields: [monthId], references: [id], onDelete: Cascade)
+  @@unique([monthId, date])
+}
+
+model VexaLearnEnrollment {
+  id              String   @id @default(uuid())
+  userId          String
+  courseId        String
+  saved           Boolean  @default(false)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  certificateId   String?  @unique
+  certificateName String   @default("")
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessons         VexaLearnLesson[]
+  @@unique([userId, courseId])
+}
+
+model VexaLearnLesson {
+  enrollmentId  String
+  lessonId      String
+  attempts      Int      @default(0)
+  lastAttemptAt DateTime
+  passedAt      DateTime?
+  enrollment    VexaLearnEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  @@id([enrollmentId, lessonId])
+}
+
+model VexaAiRequest {
+  id           String   @id @default(uuid())
+  userId       String
+  month        String
+  mode         String
+  status       String   @default("RESERVED")
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, month])
+  @@index([userId, createdAt])
+}
+
+// Global counters are independent of user deletion; attempted API calls count.
+model VexaAiBudget {
+  period String @id
+  used   Int    @default(0)
+}
+
+enum VexaBillingSku {
+  SEEKER_VIP
+  BUSINESS_PRO
+  EXTRA_JOB
+}
+
+enum VexaBillingStatus {
+  TEST_COMPLETED
+  PENDING
+  PAID
+  FAILED
+  CANCELED
+}
+
+model VexaBillingOrder {
+  id String @id @default(uuid())
+  userId String
+  requestId String
+  sku VexaBillingSku
+  status VexaBillingStatus
+  amountMinor Int
+  currency String @default("EGP")
+  startsAt DateTime?
+  endsAt DateTime?
+  consumedAt DateTime?
+  consumedJobId String? @unique
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, requestId])
+  @@index([userId, sku, status, endsAt])
+  @@index([userId, sku, status, consumedAt])
+  @@index([userId, createdAt])
+}
+
+enum VexaAdPlacement {
+  JOBS
+  HOME
+  FEED
+  STORIES
+}
+
+enum VexaAdEventKind {
+  VIEW
+  CLICK
+}
+
+model VexaAdCampaign {
+  id String @id @default(uuid())
+  jobId String
+  requestId String
+  placement VexaAdPlacement
+  days Int
+  amountMinor Int
+  currency String @default("EGP")
+  testOnly Boolean @default(true)
+  startsAt DateTime
+  endsAt DateTime
+  stoppedAt DateTime?
+  createdAt DateTime @default(now())
+  job EmployerJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  events VexaAdEvent[]
+  @@unique([jobId, requestId])
+  @@index([placement, testOnly, endsAt, stoppedAt])
+  @@index([jobId, createdAt])
+}
+
+model VexaAdEvent {
+  campaignId String
+  viewerId String
+  day String
+  kind VexaAdEventKind
+  campaign VexaAdCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  viewer User @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  @@id([campaignId, viewerId, day, kind])
+  @@index([viewerId])
+  @@index([campaignId, kind])
+}
+
+model VexaAdminAudit {
+  id String @id @default(uuid())
+  adminId String
+  action String
+  targetId String
+  reason String
+  createdAt DateTime @default(now())
+  @@index([createdAt,id])
+  @@index([adminId,createdAt])
+  @@index([targetId,createdAt])
+}
